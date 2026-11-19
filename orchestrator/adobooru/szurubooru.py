@@ -224,11 +224,11 @@ class SzurubooruClient:
         return _post_list(self._json(response))
 
     def update_source(self, post_id: int, source: str) -> dict[str, Any]:
-        current = self._json(self._request("GET", "/api/post/%d" % post_id))
+        current = self._json(self._request("GET", f"/api/post/{post_id}"))
         version = current.get("version", 0) if isinstance(current, Mapping) else 0
         response = self._request(
             "PUT",
-            "/api/post/%d" % post_id,
+            f"/api/post/{post_id}",
             json={"version": version, "source": source},
         )
         payload = self._json(response)

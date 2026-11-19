@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import hmac
 import threading
 import uuid
 from collections.abc import AsyncIterator
@@ -52,10 +53,24 @@ def create_api(settings: Settings, runtime: Runtime, *, scheduler: Any = None) -
     jobs: dict[str, dict[str, Any]] = {}
     jobs_lock = threading.Lock()
 
+    open_mode_warned = False
+
     def require_key(
         x_api_key: str | None = Header(default=None, alias="X-API-Key"),
     ) -> None:
-        if settings.api_key and x_api_key != settings.api_key:
+        nonlocal open_mode_warned
+        configured = settings.api_key or ""
+        if not configured:
+            # Kept as-is for backwards compatibility: an unset key leaves the
+            # API open.  Warn once so this is visible in the logs.
+            if not open_mode_warned:
+                open_mode_warned = True
+                LOG.warning(
+                    "ORCHESTRATOR_API_KEY is not set; the orchestration API is open"
+                )
+            return
+        # Constant-time comparison: a plain != leaks the matching prefix length.
+        if not hmac.compare_digest((x_api_key or "").encode(), configured.encode()):
             raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key")
 
     def recent_jobs() -> list[dict[str, Any]]:

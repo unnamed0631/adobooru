@@ -16,11 +16,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-import ingest_orchestrator as ingest
 import numpy as np
 import pytest
 import yaml
 from PIL import Image
+
+import ingest_orchestrator as ingest
 
 # ---------------------------------------------------------------------------
 # Helpers

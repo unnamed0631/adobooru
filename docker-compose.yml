@@ -128,6 +128,12 @@ services:
       # API should be reachable remotely, and set ORCHESTRATOR_API_KEY.
       - "127.0.0.1:${ORCHESTRATOR_PORT:-8081}:8081"
     command: ["python", "ingest_orchestrator.py", "serve"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8081/healthz', timeout=2).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     stop_grace_period: 30s
     logging: *default-logging
 

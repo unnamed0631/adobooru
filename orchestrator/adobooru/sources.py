@@ -54,7 +54,7 @@ def _pixiv_page_url(source: str) -> str | None:
     match = _PXIV_IMAGE_RE.match(source)
     if not match:
         return None
-    return "https://www.pixiv.net/artworks/%s" % match.group(1)
+    return f"https://www.pixiv.net/artworks/{match.group(1)}"
 
 
 def _clean_source(value: object) -> str:

@@ -1,5 +1,7 @@
 # Adobooru
 
+[![CI](https://github.com/unnamed0631/adobooru/actions/workflows/ci.yml/badge.svg)](https://github.com/unnamed0631/adobooru/actions/workflows/ci.yml)
+
 A self-hosted [Oxibooru](https://github.com/liamw1/oxibooru) instance with an
 automated ingestion service for Ado artworks. A Python script scrapes
 Danbooru and X, tags media with a local WD14 model, de-duplicates by
@@ -110,7 +112,62 @@ docker compose start redis orchestrator
 # Logs / health
 docker compose logs -f orchestrator
 curl http://127.0.0.1:8081/healthz
+docker compose ps
 ```
+
+## Health checks
+
+Every service except `server` declares a compose healthcheck, so `docker
+compose ps` shows `healthy` instead of just `running`:
+
+| Service        | Probe                                                        |
+| -------------- | ------------------------------------------------------------ |
+| `sql`          | `pg_isready -U $POSTGRES_USER -d $POSTGRES_DB`               |
+| `redis`        | `redis-cli ping`                                             |
+| `client`       | HTTP `GET /api/posts/?limit=1` through the nginx container   |
+| `orchestrator` | HTTP `GET http://127.0.0.1:8081/healthz`, every 15s          |
+
+The orchestrator probe runs inside the container with the stdlib only
+(`urllib.request`), so it needs no `curl`/`wget`. It starts 30s after boot,
+retries 5 times and times out after 5s. `server` has no probe because
+`oxibooru/server:0.9.0` is a distroless image: it has no shell and no HTTP
+client, so there is nothing in the image a compose healthcheck could run.
+A failing `server` still surfaces indirectly: the `client` probe fetches
+`/api/posts/`, which nginx proxies to the server.
+
+## Development
+
+The image installs pinned runtime dependencies only. Developer tooling is kept
+out of it:
+
+| File                               | Contents                                              |
+| ---------------------------------- | ----------------------------------------------------- |
+| `orchestrator/requirements.txt`    | runtime, pinned with `==` to the deployed image       |
+| `orchestrator/requirements-dev.txt`| `-r requirements.txt` + `pytest`, `pytest-cov`, `httpx`, `ruff` |
+| `orchestrator/requirements-playwright.txt` | `-r requirements.txt` + `playwright`, used when `WITH_PLAYWRIGHT=true` |
+
+Runtime is pinned with `==` so a rebuild produces the same image that was
+tested: the versions match `docker exec adobooru-orchestrator-1 pip freeze`.
+Refresh them from that output when intentionally upgrading. `pytest`,
+`pytest-cov`, `httpx` and `playwright` are *not* runtime dependencies and are
+never installed by the `Dockerfile` unless the Playwright build argument is on.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r orchestrator/requirements-dev.txt
+
+cd orchestrator
+python -m pytest -q      # 33 tests, no network or Docker needed
+ruff check .             # config in orchestrator/pyproject.toml
+ruff format --check .    # optional, not enforced by CI
+```
+
+CI is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and
+runs on every push and pull request. The `test` job uses Python 3.12 with a
+pip cache, installs `orchestrator/requirements-dev.txt`, then runs
+`ruff check .` and `python -m pytest -q` inside `orchestrator/`. A separate
+`compose` job runs `docker compose config -q` to catch interpolation and
+schema errors. The workflow has `permissions: contents: read`.
 
 ## Backups
 

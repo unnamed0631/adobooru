@@ -12,30 +12,28 @@ Python orchestrator that scrapes Danbooru and X/Twitter, runs a local WD14
 ConvNeXtV2 tagger over untagged media, de-duplicates by checksum and
 perceptual hash, and writes finished posts through Oxibooru's REST API.
 
-```
-
-┌──────────────┐ ┌───────────────────────┐ ┌────────────────────┐
-│ Danbooru API │ │ X / Twitter │ │ WD14 ONNX tagger │
-│ /posts.json │ │ gallery-dl/Playwright │ │ (local, CPU) │
-└──────┬───────┘ └───────────┬───────────┘ └─────────┬──────────┘
-│ │ │
-└───────────────┬───────┴─────────────────────────┘
-▼
-┌─────────────────────┐ ┌────────────────────┐
-│ Orchestrator │◄────►│ SQLite hash index │
-│ scheduler + FastAPI │ └────────────────────┘
-└──────┬──────────────┘ ┌────────────────────┐
-│ REST :6666 │ Redis job locks │
-▼ └────────────────────┘
-┌─────────────────────┐ ┌────────────────────┐
-│ server │─────►│ PostgreSQL │
-└──────┬──────────────┘ └────────────────────┘
-│ media volume
-▼
-┌─────────────────────┐
-│ client │ http://localhost:8082
-└─────────────────────┘
-
+```text
+┌───────────────────────┐ ┌───────────────────────┐ ┌───────────────────────┐
+│ Danbooru API          │ │ X / Twitter           │ │ WD14 ONNX tagger      │
+│ /posts.json           │ │ gallery-dl/Playwright │ │ (local, CPU)          │
+└───────────┬───────────┘ └───────────┬───────────┘ └───────────┬───────────┘
+            │                         │                         │
+            ├─────────────────────────┴─────────────────────────┘
+            ▼
+┌───────────────────────┐   ┌───────────────────────┐
+│ Orchestrator          │◄─►│ SQLite hash index     │
+│ scheduler + FastAPI   │   └───────────────────────┘
+└───────────┬───────────┘   ┌───────────────────────┐
+            │ REST :6666    │ Redis job locks       │
+            ▼               └───────────────────────┘
+┌───────────────────────┐   ┌───────────────────────┐
+│ server                │──►│ PostgreSQL            │
+└───────────┬───────────┘   └───────────────────────┘
+            │ media volume
+            ▼
+┌───────────────────────┐
+│ client                │ http://localhost:8082
+└───────────────────────┘
 ```
 
 ## Services

@@ -1,0 +1,14 @@
+[tool.ruff]
+# Matches the existing code style: 4-space indent, ~100 column budget, Python 3.12.
+line-length = 100
+target-version = "py312"
+extend-exclude = ["__pycache__", ".pytest_cache"]
+
+[tool.ruff.lint]
+# pycodestyle errors + pyflakes + import sorting.  Deliberately not pyupgrade:
+# some of its fixes (e.g. str+Enum -> StrEnum) would change runtime behaviour.
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Compatibility shim: it re-exports the whole package on purpose.
+"ingest_orchestrator.py" = ["F403"]

@@ -20,6 +20,8 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY requirements.txt requirements-playwright.txt ./
+# Runtime only: requirements-dev.txt (pytest/ruff/httpx) is deliberately not
+# installed into the image.
 RUN pip install --no-cache-dir -r requirements.txt
 
 # The Playwright fallback is optional because Chromium adds several hundred
