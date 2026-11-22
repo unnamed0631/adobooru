@@ -43,7 +43,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Validate docker-compose.yml
-        run: docker compose config -q
+        # .env is gitignored, but compose requires every env_file to exist.
+        # The example file provides the same keys with placeholder values.
+        run: |
+          cp .env.example .env
+          docker compose config -q
         env:
-          # .env is gitignored; the only variable compose insists on is this one.
+          # Placeholder so the required POSTGRES_PASSWORD interpolation passes.
           POSTGRES_PASSWORD: ci-validation-only
