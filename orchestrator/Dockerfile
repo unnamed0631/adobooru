@@ -1,5 +1,5 @@
 # Requires a modern Docker with BuildKit.
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 ARG WITH_PLAYWRIGHT=false
 

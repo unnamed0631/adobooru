@@ -178,7 +178,9 @@ def create_api(settings: Settings, runtime: Runtime, *, scheduler: Any = None) -
     async def tagger_preview(
         file: UploadFile = File(...),  # noqa: B008
     ) -> dict[str, Any]:
-        data = await file.read()
+        # Read one byte past the limit so an oversized upload is rejected
+        # without buffering the whole body in memory.
+        data = await file.read(settings.max_download_bytes + 1)
         if not data:
             raise HTTPException(status_code=400, detail="Empty file")
         if len(data) > settings.max_download_bytes:

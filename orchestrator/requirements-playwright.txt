@@ -1,4 +1,4 @@
 # Optional Playwright fallback, installed only when WITH_PLAYWRIGHT=true.
 # Pinned to the version present in the deployed image.
 -r requirements.txt
-playwright==1.65.2
+playwright==1.66.1

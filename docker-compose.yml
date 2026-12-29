@@ -27,7 +27,7 @@ services:
     logging: *default-logging
 
   server:
-    image: oxibooru/server:0.9.1
+    image: oxibooru/server:latest
     restart: unless-stopped
     depends_on:
       sql:
@@ -50,7 +50,7 @@ services:
     logging: *default-logging
 
   client:
-    image: oxibooru/client:0.9.1
+    image: oxibooru/client:latest
     restart: unless-stopped
     depends_on:
       server:

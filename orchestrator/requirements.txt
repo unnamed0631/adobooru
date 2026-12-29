@@ -3,17 +3,17 @@
 # Developer tooling lives in requirements-dev.txt; the optional Playwright
 # fallback in requirements-playwright.txt.
 requests==2.34.2
-blake3==1.0.11
-Pillow==11.3.0
-pillow-heif==1.8.1
-numpy==2.5.5
+blake3==1.0.12
+Pillow==13.0.0
+pillow-heif==1.9.0
+numpy==2.6.0
 onnxruntime==1.32.0
-PyYAML==6.0.3
-python-dotenv==1.2.4
+PyYAML==6.0.5
+python-dotenv==1.2.5
 tzdata==2026.6
-APScheduler==3.11.3
-gallery-dl==1.32.20
-redis==5.3.1
-fastapi==0.163.1
-uvicorn[standard]==0.54.0
-python-multipart==0.0.34
+APScheduler==3.11.4
+gallery-dl==1.32.23
+redis==8.2.1
+fastapi==0.170.1
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
